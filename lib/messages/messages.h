@@ -31,6 +31,7 @@ struct EngineDynamicsData {
     uint8_t validity_mask;
 };
 
+/*NOT USED FROM DOWN HERE*/
 struct TemperatureData {
     uint64_t unixtime;
     float engine_block_temperature;

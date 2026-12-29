@@ -4,9 +4,11 @@
 #include "HardwareSerial.h"
 #include "freertos/idf_additions.h"
 #include "messages.h"
+
 #include "gps_task.h"
 #include "gyroscope_task.h"
 #include "sd_logger_task.h"
+#include "onboard_sensors_task.h"
 
 #include <SPI.h>
 
@@ -29,12 +31,14 @@ LoggerTaskConfig logger_task_config;
 
 void setup() {
   //serial
-  Serial.begin(9600);
+  Serial.begin(115200);
   delay(2000);
   Serial.println("Setup avviato!");
   //i2c
   Wire.begin(SDA_PIN, SCL_PIN);
   //spi
+  pinMode(SD_PIN_CS, OUTPUT); 
+  digitalWrite(SD_PIN_CS, HIGH);
   SPI.begin(PIN_CLK, PIN_MISO, PIN_MOSI);
 
   QueueHandle_t gps_data_queue = xQueueCreate(20, sizeof(GpsData));
@@ -48,7 +52,7 @@ void setup() {
   xTaskCreate(
     gps_task, 
     "gps task", 
-    2048,
+    4096,
     &gps_task_config, 
     1, 
     NULL
@@ -79,8 +83,17 @@ void setup() {
   xTaskCreate(
     logger_task, 
     "logger task", 
-    4096,
+    8192,
     &logger_task_config, 
+    1, 
+    NULL
+  );
+
+  xTaskCreate(
+    onboard_sensors_task, 
+    "onboard sensors task", 
+    4096,
+    NULL, 
     1, 
     NULL
   );
